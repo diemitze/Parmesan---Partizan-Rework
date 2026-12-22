@@ -1,6 +1,7 @@
 using BepInEx;
 using BepInEx.Configuration;
 using BepInEx.Logging;
+using BepInEx.Unity.IL2CPP;
 using Parmesan.Patches;
 
 namespace Parmesan
@@ -13,13 +14,13 @@ namespace Parmesan
     }
 
     [BepInPlugin(GUID, NAME, VERSION)]
-    public class Plugin : BaseUnityPlugin
+    public class Plugin : BasePlugin
     {
         public const string GUID = "com.20fpsguy.parmesan";
         public const string NAME = "Parmesan - Partizan Rework";
-        public const string VERSION = "1.0.1";
+        public const string VERSION = "2.0.0";
 
-        public static ManualLogSource Log;
+        public static ManualLogSource LogSource;
         public static ConfigEntry<PartizanMode> Mode;
         public static ConfigEntry<bool> Debug;
 
@@ -28,9 +29,9 @@ namespace Parmesan
         public static ConfigEntry<float> LoiterTime;
         public static ConfigEntry<bool> PlantTraps;
 
-        private void Awake()
+        public override void Load()
         {
-            Log = Logger;
+            LogSource = base.Log;
 
             Mode = Config.Bind(
                 "1. Targeting",
@@ -75,14 +76,14 @@ namespace Parmesan
             new PartizanTriggerPatch().Enable();
             new PartizanSettingsPatch().Enable();
 
-            Log.LogInfo(NAME + " " + VERSION + " loaded. Mode=" + Mode.Value +
+            LogSource.LogInfo(NAME + " " + VERSION + " loaded. Mode=" + Mode.Value +
                         ", roam=" + FasterRoaming.Value + ", traps=" + PlantTraps.Value);
         }
 
         public static void Dbg(string msg)
         {
             if (Debug != null && Debug.Value)
-                Log.LogInfo("[Parmesan] " + msg);
+                LogSource.LogInfo("[Parmesan] " + msg);
         }
     }
 }

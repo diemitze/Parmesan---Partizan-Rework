@@ -1,8 +1,7 @@
-using System.Collections.Generic;
 using Comfort.Common;
 using EFT;
 using HarmonyLib;
-using SPT.Reflection.Patching;
+using SPTushonka.Reflection.Patching;
 using System.Reflection;
 using UnityEngine;
 
@@ -24,22 +23,21 @@ namespace Parmesan.Patches
             IPlayer target = __instance.PlayerWithWorstKarma();
             if (target == null)
             {
-                Plugin.Dbg("trigger fired but no eligible target — ignoring.");
+                Plugin.Dbg("trigger fired but no eligible target, ignoring.");
                 return false;
             }
 
-            var trav = Traverse.Create(__instance);
-            var spawns = trav.Field("allPartisans").GetValue<List<BossLocationSpawn>>();
+            var spawns = __instance.allPartisans;
             if (spawns != null)
             {
                 foreach (var spawn in spawns)
                 {
                     var offset = new Vector3(__instance.RndCoord(), 0f, __instance.RndCoord());
-                    spawn.PerfectPos = target.Position + offset;
+                    spawn.PerfectPos = new Il2CppSystem.Nullable<Vector3>(target.Position + offset);
                 }
             }
 
-            trav.Field("_isPartisansWavesinited").SetValue(false);
+            __instance._isPartisansWavesinited = false;
 
             Singleton<GlobalEventDispatcher>.Instance.AnyEvent("PARTISAN_TRIGGER");
 

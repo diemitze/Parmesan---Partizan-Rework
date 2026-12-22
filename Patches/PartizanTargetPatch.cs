@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using Comfort.Common;
 using EFT;
 using HarmonyLib;
-using SPT.Reflection.Patching;
+using SPTushonka.Reflection.Patching;
 using System.Reflection;
 
 namespace Parmesan.Patches
@@ -24,9 +24,9 @@ namespace Parmesan.Patches
             if (gameWorld == null || gameWorld.AllAlivePlayersList == null)
                 return true;
 
-            IPlayer pick = PartizanTargeting.PickTarget(gameWorld.AllAlivePlayersList, Plugin.Mode.Value);
-            __result = pick;
-            Plugin.Dbg("method_0 picked: " + (pick == null ? "<none>" : pick.Profile?.Nickname + " (AI=" + pick.IsAI + ", side=" + pick.Side + ")"));
+            Player pick = PartizanTargeting.PickTarget(gameWorld.AllAlivePlayersList, Plugin.Mode.Value);
+            __result = pick == null ? null : pick.Cast<IPlayer>();
+            Plugin.Dbg("target picked: " + (pick == null ? "<none>" : pick.Profile?.Nickname + " (AI=" + pick.IsAI + ", side=" + pick.Side + ")"));
             return false;
         }
     }
@@ -38,7 +38,7 @@ namespace Parmesan.Patches
             return p != null && p.IsAI && (p.Side == EPlayerSide.Bear || p.Side == EPlayerSide.Usec);
         }
 
-        public static IPlayer PickTarget(List<Player> players, PartizanMode mode)
+        public static Player PickTarget(Il2CppSystem.Collections.Generic.List<Player> players, PartizanMode mode)
         {
             var candidates = new List<Player>();
             foreach (var p in players)
